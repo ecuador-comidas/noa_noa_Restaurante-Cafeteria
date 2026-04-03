@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Noa Noa — Restaurante & Cafetería</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --oro: #B8965A;
+    --oro-claro: #D4AF78;
+    --oro-oscuro: #8B6E3A;
+    --negro: #0E0E0E;
+    --carbon: #1A1A1A;
+    --carbon2: #222222;
+    --marfil: #F5F0E8;
+    --marfil2: #EDE6D8;
+    --gris: #888;
+    --gris-claro: #CCC;
+  }
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--negro);
+    color: var(--marfil);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CURSOR PERSONALIZADO */
+  .cursor {
+    width: 8px; height: 8px;
+    background: var(--oro);
+    border-radius: 50%;
+    position: fixed; pointer-events: none; z-index: 9999;
+    transition: transform 0.15s ease;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    width: 32px; height: 32px;
+    border: 1px solid var(--oro-claro);
+    border-radius: 50%;
+    position: fixed; pointer-events: none; z-index: 9998;
+    transition: transform 0.35s ease, width 0.2s, height 0.2s, opacity 0.2s;
+    transform: translate(-50%, -50%);
+    opacity: 0.5;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    padding: 1.5rem 3rem;
+    display: flex; justify-content: space-between; align-items: center;
+    transition: background 0.4s, padding 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(14,14,14,0.95);
+    backdrop-filter: blur(12px);
+    padding: 1rem 3rem;
+    border-bottom: 1px solid rgba(184,150,90,0.15);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px; font-weight: 300; letter-spacing: 3px;
+    color: var(--marfil); text-transform: uppercase;
+  }
+  .nav-logo span { color: var(--oro); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--gris-claro); text-decoration: none; font-weight: 400;
+    transition: color 0.2s; position: relative; padding-bottom: 4px;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 0; height: 1px; background: var(--oro);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--oro); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-tel {
+    font-size: 12px; letter-spacing: 1px; color: var(--oro-claro);
+    text-decoration: none; font-weight: 300;
+  }
+
+  /* HERO */
+  .hero {
+    height: 100vh; position: relative;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(to bottom, rgba(14,14,14,0.3) 0%, rgba(14,14,14,0.1) 40%, rgba(14,14,14,0.7) 100%),
+      url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1600&q=80') center/cover no-repeat;
+  }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: rgba(14,14,14,0.45);
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 800px; padding: 2rem; }
+  .hero-pre {
+    font-size: 11px; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--oro); margin-bottom: 1.5rem; font-weight: 400;
+    opacity: 0; animation: fadeUp 1s 0.3s forwards;
+  }
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(52px, 9vw, 110px);
+    font-weight: 300; line-height: 0.95;
+    letter-spacing: -1px; color: var(--marfil);
+    opacity: 0; animation: fadeUp 1s 0.5s forwards;
+  }
+  .hero h1 em { font-style: italic; color: var(--oro-claro); }
+  .hero-sub {
+    font-size: 14px; letter-spacing: 2px; text-transform: uppercase;
+    color: rgba(245,240,232,0.6); margin-top: 1.5rem; font-weight: 300;
+    opacity: 0; animation: fadeUp 1s 0.7s forwards;
+  }
+  .hero-divider {
+    width: 60px; height: 1px; background: var(--oro);
+    margin: 1.5rem auto;
+    opacity: 0; animation: fadeUp 1s 0.9s forwards;
+  }
+  .hero-cta {
+    display: inline-block; margin-top: 0.5rem;
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--marfil); border: 1px solid rgba(184,150,90,0.5);
+    padding: 1rem 2.5rem; text-decoration: none;
+    transition: border-color 0.3s, background 0.3s, color 0.3s;
+    opacity: 0; animation: fadeUp 1s 1.1s forwards;
+  }
+  .hero-cta:hover { border-color: var(--oro); background: var(--oro); color: var(--negro); }
+  .hero-scroll {
+    position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--gris);
+    z-index: 2; opacity: 0; animation: fadeUp 1s 1.5s forwards;
+  }
+  .scroll-line {
+    width: 1px; height: 40px; background: linear-gradient(to bottom, var(--oro), transparent);
+    animation: scrollPulse 2s infinite;
+  }
+
+  /* SOBRE NOSOTROS */
+  #sobre {
+    padding: 8rem 3rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6rem;
+    max-width: 1200px; margin: 0 auto; align-items: center;
+  }
+  .sobre-img-wrap { position: relative; }
+  .sobre-img {
+    width: 100%; aspect-ratio: 3/4; object-fit: cover;
+    filter: grayscale(20%);
+  }
+  .sobre-img-deco {
+    position: absolute; top: -20px; left: -20px;
+    width: calc(100% - 40px); height: calc(100% - 40px);
+    border: 1px solid rgba(184,150,90,0.3);
+    pointer-events: none;
+  }
+  .sobre-tag {
+    font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--oro); margin-bottom: 1rem; font-weight: 400;
+  }
+  .sobre h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 4vw, 54px); font-weight: 300; line-height: 1.15;
+    margin-bottom: 1.5rem; color: var(--marfil);
+  }
+  .sobre h2 em { font-style: italic; color: var(--oro-claro); }
+  .sobre p {
+    font-size: 15px; color: rgba(245,240,232,0.65); line-height: 1.9;
+    font-weight: 300; margin-bottom: 1rem;
+  }
+  .sobre-stats { display: flex; gap: 2.5rem; margin-top: 2rem; }
+  .sobre-stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px; font-weight: 300; color: var(--oro); line-height: 1;
+  }
+  .sobre-stat-lbl { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gris); margin-top: 4px; }
+
+  /* CARRUSEL */
+  #galeria { padding: 6rem 0; background: var(--carbon); overflow: hidden; }
+  .galeria-header { text-align: center; padding: 0 3rem 3rem; }
+  .galeria-tag { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--oro); margin-bottom: 0.75rem; }
+  .galeria-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(32px, 4vw, 48px); font-weight: 300; color: var(--marfil);
+  }
+  .carousel-track-wrap { position: relative; }
+  .carousel-track {
+    display: flex; gap: 1.5rem; padding: 0 3rem;
+    overflow-x: auto; scroll-snap-type: x mandatory;
+    scrollbar-width: none; -ms-overflow-style: none;
+    scroll-behavior: smooth;
+  }
+  .carousel-track::-webkit-scrollbar { display: none; }
+  .carousel-slide {
+    flex: 0 0 calc(33.333% - 1rem); scroll-snap-align: start;
+    position: relative; overflow: hidden;
+  }
+  .carousel-slide img {
+    width: 100%; aspect-ratio: 4/3; object-fit: cover;
+    display: block; transition: transform 0.6s ease;
+    filter: brightness(0.9);
+  }
+  .carousel-slide:hover img { transform: scale(1.05); filter: brightness(1); }
+  .slide-overlay {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(to top, rgba(14,14,14,0.8), transparent);
+    padding: 1.5rem 1.25rem 1.25rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px; font-style: italic; color: var(--marfil);
+    transform: translateY(10px); opacity: 0; transition: all 0.3s;
+  }
+  .carousel-slide:hover .slide-overlay { transform: translateY(0); opacity: 1; }
+  .carousel-btns { display: flex; justify-content: center; gap: 1rem; margin-top: 2rem; }
+  .carousel-btn {
+    width: 44px; height: 44px; border: 1px solid rgba(184,150,90,0.4);
+    background: transparent; color: var(--oro); font-size: 18px;
+    cursor: none; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .carousel-btn:hover { background: var(--oro); color: var(--negro); border-color: var(--oro); }
+
+  /* MENÚ RESUMEN */
+  #menu { padding: 8rem 3rem; max-width: 1200px; margin: 0 auto; }
+  .menu-header { text-align: center; margin-bottom: 4rem; }
+  .menu-tag { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--oro); margin-bottom: 0.75rem; }
+  .menu-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(32px, 4vw, 50px); font-weight: 300; color: var(--marfil); }
+  .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+  .menu-cat {
+    border-top: 1px solid rgba(184,150,90,0.3); padding-top: 1.5rem;
+  }
+  .menu-cat-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px; font-style: italic; color: var(--oro-claro); margin-bottom: 1.25rem;
+  }
+  .menu-item { display: flex; justify-content: space-between; align-items: baseline; padding: 0.6rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .menu-item-name { font-size: 14px; color: var(--marfil); font-weight: 300; }
+  .menu-item-dots { flex: 1; border-bottom: 1px dotted rgba(184,150,90,0.2); margin: 0 0.75rem; align-self: flex-end; margin-bottom: 4px; }
+  .menu-item-price { font-size: 13px; color: var(--oro); font-weight: 400; }
+
+  /* RESEÑAS */
+  #resenas { padding: 8rem 3rem; background: var(--carbon2); }
+  .resenas-inner { max-width: 1100px; margin: 0 auto; }
+  .resenas-header { text-align: center; margin-bottom: 4rem; }
+  .resenas-tag { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--oro); margin-bottom: 0.75rem; }
+  .resenas-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(32px, 4vw, 50px); font-weight: 300; color: var(--marfil); }
+  .resenas-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+  .resena {
+    border: 1px solid rgba(184,150,90,0.15); padding: 2.5rem 2rem;
+    position: relative; transition: border-color 0.3s;
+  }
+  .resena:hover { border-color: rgba(184,150,90,0.4); }
+  .resena-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 72px; line-height: 0.5; color: var(--oro);
+    opacity: 0.3; margin-bottom: 1rem; font-weight: 300;
+  }
+  .resena-stars { color: var(--oro); font-size: 13px; letter-spacing: 2px; margin-bottom: 1rem; }
+  .resena-texto {
+    font-size: 15px; color: rgba(245,240,232,0.7);
+    line-height: 1.8; font-style: italic; font-family: 'Cormorant Garamond', serif;
+    font-weight: 300; margin-bottom: 1.5rem;
+  }
+  .resena-divider { width: 30px; height: 1px; background: var(--oro); margin-bottom: 1rem; opacity: 0.5; }
+  .resena-autor { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--gris-claro); font-weight: 400; }
+  .resena-fecha { font-size: 11px; color: var(--gris); margin-top: 3px; }
+
+  /* HORARIOS */
+  #horarios { padding: 8rem 3rem; max-width: 900px; margin: 0 auto; text-align: center; }
+  .horarios-tag { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--oro); margin-bottom: 0.75rem; }
+  .horarios-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(32px, 4vw, 50px); font-weight: 300; color: var(--marfil); margin-bottom: 3rem; }
+  .horarios-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; max-width: 600px; margin: 0 auto; }
+  .horario-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1rem 1.5rem; border-bottom: 1px solid rgba(184,150,90,0.1);
+    font-size: 14px; font-weight: 300;
+  }
+  .horario-row:nth-child(odd) { background: rgba(184,150,90,0.03); }
+  .horario-dia { color: rgba(245,240,232,0.6); letter-spacing: 0.5px; }
+  .horario-hora { color: var(--oro-claro); font-weight: 400; }
+  .horario-nota {
+    margin-top: 1.5rem; font-size: 12px; color: var(--gris);
+    font-style: italic; letter-spacing: 0.5px;
+  }
+
+  /* MAPA */
+  #ubicacion { padding: 6rem 3rem; background: var(--negro); }
+  .ubicacion-inner { max-width: 1100px; margin: 0 auto; }
+  .ubicacion-header { text-align: center; margin-bottom: 3rem; }
+  .ubicacion-tag { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--oro); margin-bottom: 0.75rem; }
+  .ubicacion-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(32px, 4vw, 50px); font-weight: 300; color: var(--marfil); }
+  .ubicacion-layout { display: grid; grid-template-columns: 1fr 2fr; gap: 3rem; align-items: start; }
+  .ubicacion-info { padding-top: 1rem; }
+  .info-bloque { margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid rgba(184,150,90,0.15); }
+  .info-bloque:last-child { border-bottom: none; }
+  .info-bloque-label { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--oro); margin-bottom: 0.5rem; }
+  .info-bloque-val { font-size: 15px; color: var(--marfil); font-weight: 300; line-height: 1.6; }
+  .info-bloque-val a { color: var(--oro-claro); text-decoration: none; }
+  .mapa-frame {
+    width: 100%; height: 420px; border: 1px solid rgba(184,150,90,0.2);
+    filter: grayscale(30%) contrast(1.1);
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--negro); border-top: 1px solid rgba(184,150,90,0.15);
+    padding: 3rem; text-align: center;
+  }
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight: 300; letter-spacing: 3px;
+    color: var(--marfil); text-transform: uppercase; margin-bottom: 0.5rem;
+  }
+  .footer-logo span { color: var(--oro); }
+  .footer-sub { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--gris); margin-bottom: 1.5rem; }
+  .footer-links { display: flex; justify-content: center; gap: 2rem; margin-bottom: 2rem; }
+  .footer-links a { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--gris); text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--oro); }
+  .footer-copy { font-size: 12px; color: rgba(255,255,255,0.2); }
+
+  /* ANIMACIONES */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes scrollPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  /* REVEAL ON SCROLL */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    #sobre { grid-template-columns: 1fr; gap: 3rem; }
+    .menu-grid { grid-template-columns: 1fr; }
+    .resenas-grid { grid-template-columns: 1fr; }
+    .ubicacion-layout { grid-template-columns: 1fr; }
+    .carousel-slide { flex: 0 0 80%; }
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .horarios-grid { grid-template-columns: 1fr; }
+  }
+  .resena-img {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  margin: 10px auto;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.nav-tel {
+  background: #25D366;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: bold;
+  display: inline-block;
+}
+
+.nav-tel:hover {
+  background: #1ebe5d;
+}
+.btn-social {
+  display: inline-block;
+  padding: 10px 15px;
+  margin: 5px;
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+/* Facebook */
+.facebook {
+  background: #1877F2;
+}
+
+.facebook:hover {
+  background: #145dbf;
+}
+
+/* Instagram */
+.instagram {
+  background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+}
+
+.instagram:hover {
+  opacity: 0.8;
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">Noa <span>Noa</span></div>
+  <ul class="nav-links">
+    <li><a href="#sobre">Nosotros</a></li>
+    <li><a href="#galeria">Galería</a></li>
+    <li><a href="#menu">Menú</a></li>
+    <li><a href="#resenas">Reseñas</a></li>
+    <li><a href="#horarios">Horarios</a></li>
+    <li><a href="#ubicacion">Ubicación</a></li>
+  </ul>
+<a class="nav-tel" 
+   href="https://wa.me/593997533492?text=Hola%20quiero%20más%20información" 
+   target="_blank">
+   💬 Escríbenos por WhatsApp
+</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-pre">Restaurante & Cafetería — Nueva Loja</div>
+    <h1>Noa <em>Noa</em></h1>
+    <div class="hero-sub">Donde cada momento sabe a hogar</div>
+    <div class="hero-divider"></div>
+    <a href="#sobre" class="hero-cta">Descubrir más</a>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>Disfruta</span>
+  </div>
+</section>
+
+<!-- SOBRE NOSOTROS -->
+<section id="sobre">
+  <div class="sobre-img-wrap reveal">
+    <img class="sobre-img" src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80" alt="Interior Noa Noa">
+    <div class="sobre-img-deco"></div>
+  </div>
+  <div class="sobre reveal">
+    <div class="sobre-tag">Nuestra historia</div>
+    <h2>Un lugar para <em>compartir</em> y disfrutar</h2>
+    <p>Noa Noa nació del sueño de crear un espacio donde la buena comida y el café de calidad se unen en un ambiente cálido y acogedor en el corazón de Nueva Loja.</p>
+    <p>Cada plato está preparado con ingredientes frescos y mucho amor, porque creemos que comer bien es uno de los placeres más simples y más grandes de la vida.</p>
+    <div class="sobre-stats">
+      <div>
+        <div class="sobre-stat-num">7am</div>
+        <div class="sobre-stat-lbl">Abrimos cada día</div>
+      </div>
+      <div>
+        <div class="sobre-stat-num">7</div>
+        <div class="sobre-stat-lbl">Días a la semana</div>
+      </div>
+      <div>
+        <div class="sobre-stat-num">100%</div>
+        <div class="sobre-stat-lbl">Sabor auténtico</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALERÍA CARRUSEL -->
+<section id="galeria">
+  <div class="galeria-header reveal">
+    <div class="galeria-tag">Nuestra atmósfera</div>
+    <h2 class="galeria-title">Una experiencia visual</h2>
+  </div>
+  <div class="carousel-track-wrap">
+    <div class="carousel-track" id="carouselTrack">
+      <div class="carousel-slide">
+        <img src="img/carousel10.png" alt="Especialidad">
+        <div class="slide-overlay">Especialidad</div>
+      </div>
+      <div class="carousel-slide">
+        <img src="img/carousel1.png" alt="Cappuccino de especialidad">
+        <div class="slide-overlay">Cappuccino de especialidad</div>
+      </div>
+      <div class="carousel-slide">
+        <img src="img/carousel.png" alt="Ambiente acogedor">
+        <div class="slide-overlay">Ambiente acogedor</div>
+      </div>
+      <div class="carousel-slide">
+        <img src="img/carousel6.png" alt="Ambiente acogedor">
+        <div class="slide-overlay">Ambiente acogedor</div>
+      </div>
+      <div class="carousel-slide">
+        <img src="img/carousel7.png" alt="Platos especiales">
+        <div class="slide-overlay">Platos especiales</div>
+      </div>
+      <div class="carousel-slide">
+        <img src="img/carousel9.png" alt="Nuestro rincón">
+        <div class="slide-overlay">Nuestro rincón</div>
+      </div>
+    </div>
+  </div>
+  <div class="carousel-btns">
+    <button class="carousel-btn" id="prevBtn">&#8592;</button>
+    <button class="carousel-btn" id="nextBtn">&#8594;</button>
+  </div>
+</section>
+
+<!-- MENÚ RESUMEN -->
+<section id="menu">
+  <div class="menu-header reveal">
+    <div class="menu-tag">Lo que ofrecemos</div>
+    <h2 class="menu-title">Carta de sabores</h2>
+  </div>
+  <div class="menu-grid reveal">
+    <div class="menu-cat">
+      <div class="menu-cat-name">Desayunos</div>
+      <div class="menu-item"><span class="menu-item-name">Bolón</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">Bolón Mixto</span><span class="menu-item-dots"></span><span class="menu-item-price">$4.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">Bolón Noa Noa</span><span class="menu-item-dots"></span><span class="menu-item-price">$7.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">Continental</span><span class="menu-item-dots"></span><span class="menu-item-price">$4.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">Muchines de Yuca</span><span class="menu-item-dots"></span><span class="menu-item-price">$4.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">Petrolero</span><span class="menu-item-dots"></span><span class="menu-item-price">$5.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">Tigrillos</span><span class="menu-item-dots"></span><span class="menu-item-price">$5.00</span></div>
+    </div>
+    <div class="menu-cat">
+      <div class="menu-cat-name">Almuerzos</div>
+      <div class="menu-item"><span class="menu-item-name">Menú del día</span><span class="menu-item-dots"></span><span class="menu-item-price">$3.50</span></div>
+    </div>
+    <div class="menu-cat">
+      <div class="menu-cat-name">Asados <p>Proteína (carne, pollo o chuleta), arroz y menestra</p></div>
+      <div class="menu-item"><span class="menu-item-name">1 proteína</span><span class="menu-item-dots"></span><span class="menu-item-price">$3.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">2 proteínas</span><span class="menu-item-dots"></span><span class="menu-item-price">$5.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">3 proteínas</span><span class="menu-item-dots"></span><span class="menu-item-price">$7.00</span></div>
+    </div>
+    <div class="menu-cat">
+      <div class="menu-cat-name">Comida rápida</div>
+      <div class="menu-item"><span class="menu-item-name">Alitas BBQ / Maracuya / Mostaza y miel</span><span class="menu-item-dots"></span><span class="menu-item-price">$6.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">Alitas Noa Noa</span><span class="menu-item-dots"></span><span class="menu-item-price">$10.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">Hamburguesa clásica</span><span class="menu-item-dots"></span><span class="menu-item-price">$4.50</span></div>
+      <div class="menu-item"><span class="menu-item-name">Hamburguesa Noa Noa</span><span class="menu-item-dots"></span><span class="menu-item-price">$10.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">Papipollo</span><span class="menu-item-dots"></span><span class="menu-item-price">$4.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">Picadita</span><span class="menu-item-dots"></span><span class="menu-item-price">$8.00</span></div>   
+      <div class="menu-item"><span class="menu-item-name">Salchipapa</span><span class="menu-item-dots"></span><span class="menu-item-price">$3.00</span></div>     
+    </div>
+    <div class="menu-cat">
+      <div class="menu-cat-name">Platos a la Carta</div>
+      <div class="menu-item"><span class="menu-item-name">Chuletón de cerdo</span><span class="menu-item-dots"></span><span class="menu-item-price">$12.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">Fetuchine al pesto</span><span class="menu-item-dots"></span><span class="menu-item-price">$6.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">Lomo</span><span class="menu-item-dots"></span><span class="menu-item-price">$12.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">Pasta a la bolognesa</span><span class="menu-item-dots"></span><span class="menu-item-price">$6.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">Pasta a la carbonara</span><span class="menu-item-dots"></span><span class="menu-item-price">$6.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">Pechuga a la plancha</span><span class="menu-item-dots"></span><span class="menu-item-price">$12.00</span></div>   
+      <div class="menu-item"><span class="menu-item-name">Picaña</span><span class="menu-item-dots"></span><span class="menu-item-price">$12.00</span></div>     
+      <div class="menu-item"><span class="menu-item-name">Ribeye</span><span class="menu-item-dots"></span><span class="menu-item-price">$12.00</span></div>      
+    </div>
+    <div class="menu-cat">
+      <div class="menu-cat-name">Bebidas frías</div>
+      <div class="menu-item"><span class="menu-item-name">Agua</span><span class="menu-item-dots"></span><span class="menu-item-price">$1.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">Cerveza</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.50</span></div>
+      <div class="menu-item"><span class="menu-item-name">Gaseosa personal</span><span class="menu-item-dots"></span><span class="menu-item-price">$1.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">Jarra (limonada, mora o maracuyá)</span><span class="menu-item-dots"></span><span class="menu-item-price">$4.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">Michelada</span><span class="menu-item-dots"></span><span class="menu-item-price">$3.50</span></div>     
+    </div>
+    <div class="menu-cat">
+      <div class="menu-cat-name">Bebidas Calientes</div>
+      <div class="menu-item"><span class="menu-item-name">Americano</span><span class="menu-item-dots"></span><span class="menu-item-price">$1.50</span></div>
+      <div class="menu-item"><span class="menu-item-name">Capuccino</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.50</span></div>
+      <div class="menu-item"><span class="menu-item-name">Espresso</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">Espresso doble</span><span class="menu-item-dots"></span><span class="menu-item-price">$3.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">Mocaccino</span><span class="menu-item-dots"></span><span class="menu-item-price">$3.00</span></div>     
+    </div>
+    <div class="menu-cat">
+      <div class="menu-cat-name">Bebidas frías</div>
+      <div class="menu-item"><span class="menu-item-name">Ice coffee</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">Ice coffee Vainilla</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.25</span></div>
+      <div class="menu-item"><span class="menu-item-name">Ice coffee late</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.75</span></div>
+      <div class="menu-item"><span class="menu-item-name">Ice coffee late especial</span><span class="menu-item-dots"></span><span class="menu-item-price">$3.00</span></div>    
+    </div>
+    <div class="menu-cat">
+      <div class="menu-cat-name">Jugos Naturales -------------------Batidos</div>
+      <div class="menu-item"><span class="menu-item-name">Maracuyá</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.00</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.50</span></div>
+      <div class="menu-item"><span class="menu-item-name">Mora</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.00</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.50</span></div>
+      <div class="menu-item"><span class="menu-item-name">Fresa</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.00</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.50</span></div>
+      <div class="menu-item"><span class="menu-item-name">Melón</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.00</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.50</span></div>
+      <div class="menu-item"><span class="menu-item-name">Mango</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.00</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.50</span></div>     
+      <div class="menu-item"><span class="menu-item-name">Guanábana</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.00</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.50</span></div> 
+    </div>
+    <div class="menu-cat">
+      <div class="menu-cat-name">Frappés</div>
+      <div class="menu-item"><span class="menu-item-name">Capuccino</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.50</span></div>
+      <div class="menu-item"><span class="menu-item-name">Chicle</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.50</span></div>
+      <div class="menu-item"><span class="menu-item-name">Nutella</span><span class="menu-item-dots"></span><span class="menu-item-price">$3.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">Oreo</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.50</span></div>    
+      <div class="menu-item"><span class="menu-item-name">Vainilla</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.50</span></div>
+    </div>
+    <div class="menu-cat">
+      <div class="menu-cat-name">Postres</div>
+      <div class="menu-item"><span class="menu-item-name">Cheesecake (frutos rojos, limón, maracuyá u oreo)</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.50</span></div>
+      <div class="menu-item"><span class="menu-item-name">Torta 3 leches</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.50</span></div>
+      <div class="menu-item"><span class="menu-item-name">Torta (naranja o chocolate)</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.00</span></div>
+      <div class="menu-item"><span class="menu-item-name">Torta de zanahoria</span><span class="menu-item-dots"></span><span class="menu-item-price">$3.00</span></div>    
+      <div class="menu-item"><span class="menu-item-name">Torta mojada de chocolate</span><span class="menu-item-dots"></span><span class="menu-item-price">$2.50</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- RESEÑAS -->
+<section id="resenas">
+  <div class="resenas-inner">
+    <div class="resenas-header reveal">
+      <div class="resenas-tag">Opiniones</div>
+      <h2 class="resenas-title">Lo que dicen nuestros clientes</h2>
+    </div>
+    <div class="resenas-grid">
+
+      <!-- RESEÑA 1 — EDITAR AQUÍ -->
+      <div class="resena reveal">
+        <div class="resena-quote">"</div>
+        <img src="img/resena.png" alt="Autor" class="resena-img">
+        <div class="resena-stars">★★★★★</div>
+        <p class="resena-texto">Te recomiendo este lugar, la comida y la atención no tiene comparación.</p>
+        <div class="resena-divider"></div>
+        <div class="resena-autor">Mercedes Restrepo Valderrama</div>
+        <div class="resena-fecha">Hace 7 meses</div>
+      </div>
+
+      <!-- RESEÑA 2 — EDITAR AQUÍ -->
+      <div class="resena reveal">
+        <div class="resena-quote">"</div>
+        <img src="img/resena2.png" alt="Autor" class="resena-img">
+        <div class="resena-stars">★★★★★</div>
+        <p class="resena-texto">Comida: 5 <br>
+            Servicio: 5 <br>
+            Ambiente: 5. <br>
+            Un lugar para relajarse y disfrutar</p>
+        <div class="resena-divider"></div>
+        <div class="resena-autor">Ivanna Suárez Fajardo</div>
+        <div class="resena-fecha">Hace 2 meses</div>
+      </div>
+
+      <!-- RESEÑA 3 — EDITAR AQUÍ -->
+      <div class="resena reveal">
+        <div class="resena-quote">"</div>
+        <img src="img/resena3.png" alt="Autor" class="resena-img">
+        <div class="resena-stars">★★★★★</div>
+        <p class="resena-texto">Precio por persona
+            5-10 $ <br>
+            Comida: 5 <br>
+            Servicio: 5 <br>
+            Ambiente: 5 <br>
+            Tiempo de espera
+            Menos de 10 min <br>
+            Plaza de aparcamiento
+            Es algo difícil aparcar <br>
+            Opciones de aparcamiento
+            Aparcamiento gratuito.</p>
+        <div class="resena-divider"></div>
+        <div class="resena-autor">Dylan Carrion</div>
+        <div class="resena-fecha">Hace 2 meses</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- HORARIOS -->
+<section id="horarios">
+  <div class="horarios-tag reveal">Estamos aquí para ti</div>
+  <h2 class="horarios-title reveal">Horarios de atención</h2>
+  <div class="horarios-grid reveal">
+    <div class="horario-row"><span class="horario-dia">Lunes</span><span class="horario-hora">7:00 am – 11:00 pm</span></div>
+    <div class="horario-row"><span class="horario-dia">Martes</span><span class="horario-hora">7:00 am – 11:00 pm</span></div>
+    <div class="horario-row"><span class="horario-dia">Miércoles</span><span class="horario-hora">7:00 am – 11:00 pm</span></div>
+    <div class="horario-row"><span class="horario-dia">Jueves</span><span class="horario-hora">7:00 am – 11:00 pm</span></div>
+    <div class="horario-row"><span class="horario-dia">Viernes</span><span class="horario-hora">7:00 am – 11:00 pm</span></div>
+    <div class="horario-row"><span class="horario-dia">Sábado</span><span class="horario-hora">7:00 am – 11:00 pm</span></div>
+    <div class="horario-row" style="border-bottom:none"><span class="horario-dia">Domingo</span><span class="horario-hora">7:00 am – 11:00 pm</span></div>
+  </div>
+  <p class="horario-nota reveal">* El horario de días festivos podría variar. Te recomendamos llamarnos antes de visitarnos.</p>
+</section>
+
+<!-- UBICACIÓN -->
+<section id="ubicacion">
+  <div class="ubicacion-inner">
+    <div class="ubicacion-header reveal">
+      <div class="ubicacion-tag">Encuéntranos</div>
+      <h2 class="ubicacion-title">Nuestra ubicación</h2>
+    </div>
+    <div class="ubicacion-layout">
+      <div class="ubicacion-info reveal">
+        <div class="info-bloque">
+          <div class="info-bloque-label">Dirección</div>
+          <div class="info-bloque-val">Vía Quito entre Av. 20 de Junio y Av. del Chofer<br>Nueva Loja (Lago Agrio), Ecuador</div>
+        </div>
+        <div class="info-bloque">
+          <div class="info-bloque-label">Teléfono</div>
+          <div class="info-bloque-val"><a href="tel:0997533492">0997533492</a></div>
+        </div>
+        <div class="info-bloque">
+          <div class="info-bloque-label">Horario</div>
+          <div class="info-bloque-val">Todos los días<br>7:00 am – 11:00 pm</div>
+        </div>
+        <div class="info-bloque">
+          <div class="info-bloque-label">Opciones de servicio</div>
+          <div class="info-bloque-val">-> Entrega a domicilio<br>
+            -> Para llevar <br>
+            -> Consumo en el lugar</div>
+        </div>
+        <div class="info-bloque">
+          <div class="info-bloque-label">Nuestras redes sociales</div>
+          <div class="info-bloque-val"><a class="btn-social facebook" href="https://www.facebook.com/profile.php?id=61575695423221&sk=photos" target="_blank">
+        📘 Facebook
+        </a>
+
+        <a class="btn-social instagram" href="https://www.instagram.com/noanoa.restaurante/" target="_blank">
+        📸 Instagram
+        </a>
+
+    </div>
+        </div>
+        <div class="info-bloque">
+          <div class="info-bloque-label">Ver en Google Maps</div>
+          <div class="info-bloque-val"><a href="https://maps.app.goo.gl/GaAxxB388ttzk82Y9">Abrir en Google Maps →</a></div>
+        </div>
+      </div>
+      <div class="reveal">
+        <iframe
+          class="mapa-frame"
+          src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d330.72626382085053!2d-76.88862419456603!3d0.08324916737828525!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e2823f2d68a7173%3A0xc4bbf3913248ce87!2sNoa%20Noa%20Restaurante%20%26%20Cafeter%C3%ADa!5e1!3m2!1ses!2sec!4v1775236129234!5m2!1ses!2sec" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+          title="Mapa Noa Noa Restaurante">
+        </iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Noa <span>Noa</span></div>
+  <div class="footer-sub">Restaurante & Cafetería</div>
+  <div class="footer-links">
+    <a href="#sobre">Nosotros</a>
+    <a href="#galeria">Galería</a>
+    <a href="#menu">Menú</a>
+    <a href="#resenas">Reseñas</a>
+    <a href="#ubicacion">Ubicación</a>
+  </div>
+  <div class="footer-copy">© 2026 Noa Noa Restaurante & Cafetería — Nueva Loja, Ecuador</div>
+</footer>
+
+<script>
+  /* CURSOR */
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+  });
+  function animRing() {
+    rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+
+  /* NAV SCROLL */
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  /* REVEAL ON SCROLL */
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(r => observer.observe(r));
+
+  /* CARRUSEL */
+  const track = document.getElementById('carouselTrack');
+  const slideW = () => track.querySelector('.carousel-slide').offsetWidth + 24;
+  document.getElementById('nextBtn').addEventListener('click', () => { track.scrollBy({ left: slideW(), behavior: 'smooth' }); });
+  document.getElementById('prevBtn').addEventListener('click', () => { track.scrollBy({ left: -slideW(), behavior: 'smooth' }); });
+</script>
+</body>
+</html>
